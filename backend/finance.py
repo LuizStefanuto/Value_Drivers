@@ -1,5 +1,7 @@
 import yfinance as yf
 import pandas as pd
+import numpy as np
+
 
 def fetch_data(ticker: str, interval: str, period: str = "max") -> pd.DataFrame:
     """
@@ -26,5 +28,57 @@ def fetch_data(ticker: str, interval: str, period: str = "max") -> pd.DataFrame:
         print("⚠️ No data returned. Check ticker or interval validity.")
     else:
         print(f"✅ Retrieved {len(df)} rows")
+
+    return df
+
+def calculate_log_returns(df: pd.DataFrame, price_column: str = "Close") -> pd.DataFrame:
+    """
+    Calculate logarithmic returns from price data.
+    Log returns: ln(price_t / price_t-1)
+    
+    Parameters
+    ----------
+    df : pd.DataFrame
+        DataFrame with price data
+    price_column : str
+        Column name to use (default: "Close")
+    
+    Returns
+    -------
+    pd.DataFrame
+        Same DataFrame with added 'Log_Returns' column
+    """
+    
+    if df.empty or price_column not in df.columns:
+        return df
+    
+
+    df["Log_Returns"] = np.log(df[price_column] / df[price_column].shift(1))
+    df["Log_Returns_%"] = df["Log_Returns"] * 100 
+    return df
+
+def rank_returns(df: pd.DataFrame, return_column: str = "Log_Returns") -> pd.DataFrame:
+    """
+    Rank log returns (ascending: lowest to highest).
+    
+    Parameters
+    ----------
+    df : pd.DataFrame
+        DataFrame with returns
+    return_column : str
+        Column name with returns to rank (default: "Log_Returns")
+    
+    Returns
+    -------
+    pd.DataFrame
+        DataFrame with added 'Return_Rank' column (1 = lowest, N = highest)
+    """
+    if df.empty or return_column not in df.columns:
+        return df
+    
+    
+  
+    # Rank in ascending order (1 = smallest return, N = largest)
+    df["Return_Rank"] = df[return_column].rank(method='average')
 
     return df
