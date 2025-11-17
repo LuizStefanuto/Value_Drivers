@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Finance Data Viewer</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2em; }
+        h1 { margin-bottom: 0.5em; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 2em; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: right;}
+        th { background-color: #f2f2f2; }
+        .count { font-weight: bold; font-size: 1.1em; }
+        form { margin-bottom: 1.5em; display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-end; }
+        label { display: flex; flex-direction: column; font-weight: bold; }
+        input, select { padding: 4px 8px; border-radius: 4px; border: 1px solid #aaa; font-size: 1em; }
+        button { padding: 6px 18px; font-size: 1em; background: #3874cb; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #255494; }
+        .example-hint { font-size: 0.95em; color: #666; font-weight: normal; }
+    </style>
+</head>
+<body>
+    <h1>Value Drivers Inv</h1>
+    
+    <form id="optionsForm">
+        <label>
+            Ticker:
+            <input type="text" name="ticker" value="AAPL" required>
+        </label>
+        
+        <label>
+            Interval:
+            <select name="interval" required>
+                <option value="1d">1d (daily)</option>
+                <option value="1wk">1wk (weekly)</option>
+                <option value="1mo">1mo (monthly)</option>
+            </select>
+        </label>
+             
+        <label>
+            Number of Results:
+            <input type="number" name="num_results" value="10" min="1" max="100">
+        </label>
+        <label>
+            Start Date (YYYY-MM-DD):
+            <input type="text" name="start" placeholder="e.g. 2022-01-01">
+        </label>
+        <label>
+            End Date (YYYY-MM-DD):
+            <input type="text" name="end" placeholder="e.g. 2023-01-01">
+        </label>
+        <button type="submit">Fetch Data</button>
+    </form>
+
+    <div class="count" id="rowCount"></div>
+
+    <h2>Top Log Returns</h2>
+    <table id="topResults"><thead></thead><tbody></tbody></table>
+    <h2>Bottom Log Returns</h2>
+    <table id="bottomResults"><thead></thead><tbody></tbody></table>
+
+    <script src="script.js"></script>
+</body>
+</html>

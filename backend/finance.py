@@ -31,6 +31,8 @@ def fetch_data(ticker: str, interval: str, period: str = "max") -> pd.DataFrame:
 
     return df
 
+
+
 def calculate_log_returns(df: pd.DataFrame, price_column: str = "Close") -> pd.DataFrame:
     """
     Calculate logarithmic returns from price data.
@@ -57,6 +59,8 @@ def calculate_log_returns(df: pd.DataFrame, price_column: str = "Close") -> pd.D
     df["Log_Returns_%"] = df["Log_Returns"] * 100 
     return df
 
+
+
 def rank_returns(df: pd.DataFrame, return_column: str = "Log_Returns") -> pd.DataFrame:
     """
     Rank log returns (ascending: lowest to highest).
@@ -75,8 +79,6 @@ def rank_returns(df: pd.DataFrame, return_column: str = "Log_Returns") -> pd.Dat
     """
     if df.empty or return_column not in df.columns:
         return df
-    
-    
   
     # Rank in ascending order (1 = smallest return, N = largest)
     df["Return_Rank"] = df[return_column].rank(method='average')

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Details - Finance Data Viewer</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2em; }
+        #heading { margin-bottom: 1em; font-size: 1.4em; }
+        #chartContainer, #newsContainer, #summaryContainer { margin-bottom: 2em; }
+        h2 { margin-top: 1.5em; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-financial"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+
+</head>
+<body>
+    <h1 id="heading"></h1>
+
+    <h2>Related News</h2>
+    <div id="newsContainer">[List of news articles will go here]</div>
+
+    <h2>AI Summary</h2>
+    <div id="summaryContainer">[AI summary will go here]</div>
+
+    <script src="details.js"></script>
+</body>
+</html>

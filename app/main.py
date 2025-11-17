@@ -14,15 +14,11 @@ def main():
     df = calculate_log_returns(df)  
     df = rank_returns(df) 
     
-    print("\n=== dtypes ===")
-    print(df.dtypes)
-    print("\nIndex dtype:", df.index.dtype)
-
+    # Filter by date if specified, index is datetime64[ns]
     df = df.loc[start:end]
 
     # Sort so largest returns appear first
     df = df.sort_values(by="Log_Returns", ascending=False)
-    
     print(df.head(num_results))
 
     # Sort so smallest returns appear first
