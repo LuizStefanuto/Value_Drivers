@@ -84,3 +84,5 @@ def rank_returns(df: pd.DataFrame, return_column: str = "Log_Returns") -> pd.Dat
     df["Return_Rank"] = df[return_column].rank(method='average')
 
     return df
+
+

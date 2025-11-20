@@ -3,6 +3,8 @@ from backend.finance import fetch_data, calculate_log_returns, rank_returns
 from typing import Optional
 import pandas as pd
 from fastapi.middleware.cors import CORSMiddleware
+from pygooglenews import GoogleNews
+from datetime import datetime, timedelta
 
 app = FastAPI()
 
@@ -108,4 +110,57 @@ def get_chart_data(
 """
 
 
+#### Function to fetch news by date ####
 
+@app.get("/news")
+def get_news(
+    ticker: str = Query(...),
+    start: str = Query(..., description="Start date YYYY-MM-DD"),
+    end: str = Query(..., description="End date YYYY-MM-DD"),
+    lang: str = Query("en", description="Language code (e.g., en, pt, es)"),
+    country: str = Query("US", description="Country code (e.g., US, BR, GB)")
+):
+    """
+    Search news for ticker between start and end dates
+    with user-selected language and country.
+    """
+
+    # Validate dates
+    try:
+        datetime.strptime(start, "%Y-%m-%d")
+        datetime.strptime(end, "%Y-%m-%d")
+    except ValueError:
+        return {"error": "Invalid date format. Use YYYY-MM-DD."}
+
+    # Create GoogleNews instance for user-selected region
+    gn = GoogleNews(lang=lang, country=country)
+
+    # Perform search
+    results = gn.search(
+        ticker,
+        helper=True,
+        when=None,
+        from_=start,
+        to_=end
+    )
+
+    # Convert results
+    articles = []
+    if results and "entries" in results:
+        for entry in results["entries"]:
+            articles.append({
+                "title": entry.get("title"),
+                "published": entry.get("published"),
+                "summary": entry.get("summary"),
+                "link": entry.get("link"),
+                "source": entry.get("source", {}).get("title") if entry.get("source") else None,
+            })
+
+    return {
+        "ticker": ticker,
+        "start_date": start,
+        "end_date": end,
+        "language": lang,
+        "country": country,
+        "articles": articles
+    }

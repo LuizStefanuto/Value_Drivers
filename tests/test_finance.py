@@ -19,5 +19,6 @@ df.to_dict(orient="records")
 
 from pygooglenews import GoogleNews
 gn = GoogleNews()
-gn = GoogleNews(lang='en', country='US')
-gn.search('brinks bco', helper = True, when = None, from_ = '2025-03-02', to_ = '2025-03-04', proxies=None, scraping_bee=None)
+gn = GoogleNews(lang='pt', country='BR')
+gn.search('PETR4', helper = True, when = None, from_ = '2025-11-06', to_ = '2025-11-08', proxies=None, scraping_bee=None)
+
