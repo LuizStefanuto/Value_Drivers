@@ -25,9 +25,9 @@ def fetch_data(ticker: str, interval: str, period: str = "max") -> pd.DataFrame:
     df = yf.download(ticker, interval=interval, period=period, progress=False)
 
     if df.empty:
-        print("⚠️ No data returned. Check ticker or interval validity.")
+        print("WARNING: No data returned. Check ticker or interval validity.")
     else:
-        print(f"✅ Retrieved {len(df)} rows")
+        print(f"Retrieved {len(df)} rows")
 
     return df
 
@@ -59,6 +59,30 @@ def calculate_log_returns(df: pd.DataFrame, price_column: str = "Close") -> pd.D
     df["Log_Returns_%"] = df["Log_Returns"] * 100 
     return df
 
+
+
+def get_company_name(ticker: str) -> str:
+    """
+    Get company name from ticker using yfinance.
+
+    Parameters
+    ----------
+    ticker : str
+        The ticker symbol (e.g., "AAPL", "PETR4.SA")
+
+    Returns
+    -------
+    str
+        Company name or ticker if not found
+    """
+    try:
+        stock = yf.Ticker(ticker)
+        info = stock.info
+        # Try different keys that might contain the company name
+        name = info.get('longName') or info.get('shortName') or info.get('quoteType', {}).get('shortName') or ticker
+        return name
+    except:
+        return ticker
 
 
 def rank_returns(df: pd.DataFrame, return_column: str = "Log_Returns") -> pd.DataFrame:

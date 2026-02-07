@@ -1,7 +1,7 @@
 from backend.finance import fetch_data, calculate_log_returns, rank_returns
 
 def main():
-    print("📈 Fetch Financial Data")
+    print("Fetch Financial Data")
     ticker = input("Enter a ticker (e.g. AAPL, BTC-USD): ").strip() or "AAPL"
     interval = input("Enter a timeframe (e.g. 1d, 1wk, 15m): ").strip() or "1d"
     period = "max"
