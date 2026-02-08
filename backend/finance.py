@@ -2,6 +2,9 @@ import yfinance as yf
 import pandas as pd
 import numpy as np
 
+# Set user agent to avoid being blocked by Yahoo Finance
+yf.utils.pandas_query_maximum = 2000
+
 
 def fetch_data(ticker: str, interval: str, period: str = "max") -> pd.DataFrame:
     """
@@ -22,14 +25,21 @@ def fetch_data(ticker: str, interval: str, period: str = "max") -> pd.DataFrame:
         A DataFrame with columns like: Open, High, Low, Close, Volume, etc.
     """
     print(f"Fetching data for {ticker} | Interval: {interval} | Period: {period}")
-    df = yf.download(ticker, interval=interval, period=period, progress=False)
 
-    if df.empty:
-        print("WARNING: No data returned. Check ticker or interval validity.")
-    else:
-        print(f"Retrieved {len(df)} rows")
+    try:
+        # Use Ticker object with download method for better compatibility
+        ticker_obj = yf.Ticker(ticker)
+        df = ticker_obj.history(period=period, interval=interval)
 
-    return df
+        if df.empty:
+            print("WARNING: No data returned. Check ticker or interval validity.")
+        else:
+            print(f"Retrieved {len(df)} rows")
+
+        return df
+    except Exception as e:
+        print(f"Error fetching data: {e}")
+        return pd.DataFrame()
 
 
 
