@@ -863,6 +863,13 @@ async function fetchAndRender(params) {
         if (!response.ok) throw new Error("HTTP error " + response.status);
         const data = await response.json();
 
+        // Check for API error response
+        if (data.error) {
+            document.getElementById("topResults").innerHTML = '<div class="px-4 py-8 text-center text-red-400 text-sm">Error: ' + data.error + '</div>';
+            document.getElementById("bottomResults").innerHTML = '';
+            return;
+        }
+
         const tickerBar = document.getElementById("tickerBar");
         tickerBar.classList.remove('hidden');
 
