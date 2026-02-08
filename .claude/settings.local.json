@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(start \"\":*)",
+      "Bash(\"C:\\\\Users\\\\luizs\\\\Trading\\\\Value_Drivers\\\\.venv\\\\Scripts\\\\python.exe\" -m uvicorn:*)",
+      "Bash(tasklist:*)",
+      "Bash(findstr:*)",
+      "Bash(netstat:*)"
+    ]
+  }
+}

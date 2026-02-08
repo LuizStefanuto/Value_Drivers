@@ -1,5 +1,5 @@
 
-const apiBase = "http://localhost:8000/data";
+const apiBase = "/data";
 
 function qs(params) {
     return Object.keys(params)
