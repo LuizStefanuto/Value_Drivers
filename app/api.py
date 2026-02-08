@@ -114,16 +114,18 @@ def get_financial_data(
 
         # Filter by date range - handle timezone-aware indices
         if start or end:
-            # Check if index is timezone-aware
-            index_tz = df.index.tz
+            # Check if index is timezone-aware (only for DatetimeIndex)
+            index_tz = None
+            if hasattr(df.index, 'tz'):
+                index_tz = df.index.tz
 
             if start:
-                start_dt = pd.to_datetime(start)
+                start_dt = pd.to_datetime(start, utc=True)
                 if index_tz and start_dt.tz is None:
                     start_dt = start_dt.tz_localize(index_tz)
 
             if end:
-                end_dt = pd.to_datetime(end)
+                end_dt = pd.to_datetime(end, utc=True)
                 if index_tz and end_dt.tz is None:
                     end_dt = end_dt.tz_localize(index_tz)
 

@@ -76,7 +76,7 @@ def _fetch_from_local_server(ticker: str, interval: str, period: str) -> pd.Data
 
         # Parse the Date column if it exists
         if "Date" in df.columns:
-            df["Date"] = pd.to_datetime(df["Date"])
+            df["Date"] = pd.to_datetime(df["Date"], utc=True)
             df.set_index("Date", inplace=True)
 
         print(f"Retrieved {len(df)} rows from local server")
