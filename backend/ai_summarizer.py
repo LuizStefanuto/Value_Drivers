@@ -81,7 +81,7 @@ def summarize_news(
     lang_instruction = lang_instructions.get(lang, "Respond in ENGLISH. All JSON fields must be in English.")
 
     # Build the prompt
-    prompt = f"""You're a trading analyst reviewing news about {ticker}. Analyze these articles and explain what's happening in plain, natural language - like you're explaining to a fellow trader.
+    prompt = f"""You're a professional financial analyst reviewing news about {ticker}. Provide a formal, analytical assessment based on the articles.
 
 {lang_instruction}
 
@@ -92,18 +92,18 @@ Date range of articles: {articles[0].get('published', 'N/A')} to {articles[-1].g
 ARTICLES TO ANALYZE:
 {articles_text}
 
-Base your answer ONLY on these articles. If they don't explain the price movement, be honest about it.
+Base your answer ONLY on these articles. If they don't explain the price movement, state that clearly.
 
 Return your analysis as JSON with:
 {{
-    "catalyst": "A conversational one-liner about what moved the stock - skip the jargon",
+    "catalyst": "Concise statement identifying the primary factor driving price movement",
     "sentiment": "bullish" / "bearish" / "neutral" / "mixed",
     "confidence": "high" / "medium" / "low",
-    "themes": ["simple", "one-word", "themes"],
-    "summary": "2-3 casual sentences explaining the situation"
+    "themes": ["key", "themes", "identified"],
+    "summary": "Professional 2-3 sentence analysis of the situation"
 }}
 
-IMPORTANT: Do NOT include citations, sources, or references like [1], [2], etc. Just plain text without any source notation.
+IMPORTANT: Do NOT include citations, sources, or references like [1], [2], etc. Just clean analysis text.
 
 Return ONLY the JSON."""
 
@@ -120,12 +120,12 @@ Return ONLY the JSON."""
 
         # System message in the appropriate language
         system_messages = {
-            "pt": "Você é um analista de negócios que explica as coisas em uma linguagem simples e conversacional. Analise apenas os artigos fornecidos - nenhuma informação externa ou pesquisas na web. NUNCA inclua citações, referências ou notas de rodapé como [1], [2], etc. Apenas texto de análise limpo.",
-            "es": "Eres un analista de negocios que explica las cosas en un lenguaje sencillo y conversacional. Analiza solo los artículos proporcionados - sin información externa ni búsquedas web. NUNCA incluyas citas, referencias o notas al pie como [1], [2], etc. Solo texto de análisis limpio.",
+            "pt": "Você é um analista financeiro profissional. Forneça análises formais e objetivas baseadas apenas nos artigos fornecidos. Não inclua citações ou referências como [1], [2], etc.",
+            "es": "Eres un analista financiero profesional. Proporciona análisis formales y objetivos basados solo en los artículos proporcionados. No incluyas citas o referencias como [1], [2], etc.",
         }
         system_msg = system_messages.get(
             lang,
-            "You're a trading analyst who explains things in plain, conversational language. Analyze only the articles provided - no outside info or web searches. NEVER include citations, references, or footnotes like [1], [2], etc. Just clean analysis text."
+            "You are a professional financial analyst. Provide formal, objective analysis based only on the articles provided. Do not include citations or references like [1], [2], etc."
         )
 
         response = requests.post(
