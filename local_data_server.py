@@ -97,7 +97,7 @@ if __name__ == "__main__":
     print("   - Or: winget install cloudflare.cloudflared")
     print()
     print("2. Create tunnel (run this command):")
-    print("   cloudflared tunnel --url http://localhost:8000")
+    print("   cloudflared tunnel --url http://localhost:8001")
     print()
     print("3. Copy the HTTPS URL shown")
     print("4. In Render dashboard, add Environment Variables:")
@@ -108,4 +108,4 @@ if __name__ == "__main__":
     print("=" * 60)
     print()
 
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(app, host="127.0.0.1", port=8001)
