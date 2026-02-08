@@ -9,7 +9,7 @@ yf.utils.pandas_query_maximum = 2000
 
 # Get local server URL from environment (for self-hosted data fetching)
 LOCAL_DATA_URL = os.getenv("LOCAL_DATA_URL")
-DATA_SERVER_TOKEN = os.getenv("DATA_SERVER_TOKEN", "change-this-secret-token")
+DATA_PROXY_TOKEN = os.getenv("DATA_PROXY_TOKEN", "change-this-secret-token")
 
 
 def fetch_data(ticker: str, interval: str, period: str = "max") -> pd.DataFrame:
@@ -53,10 +53,10 @@ def fetch_data(ticker: str, interval: str, period: str = "max") -> pd.DataFrame:
 
 
 def _fetch_from_local_server(ticker: str, interval: str, period: str) -> pd.DataFrame:
-    """Fetch data from local self-hosted server."""
+    """Fetch data from local self-hosted server via proxy endpoint."""
     try:
-        url = f"{LOCAL_DATA_URL}/data/{ticker}"
-        headers = {"X-Token": DATA_SERVER_TOKEN}
+        url = f"{LOCAL_DATA_URL}/proxy/data/{ticker}"
+        headers = {"X-Token": DATA_PROXY_TOKEN}
         params = {"interval": interval, "period": period}
 
         print(f"Using local server: {LOCAL_DATA_URL}")
@@ -133,8 +133,8 @@ def get_company_name(ticker: str) -> str:
     # Use local server if configured
     if LOCAL_DATA_URL:
         try:
-            url = f"{LOCAL_DATA_URL}/info/{ticker}"
-            headers = {"X-Token": DATA_SERVER_TOKEN}
+            url = f"{LOCAL_DATA_URL}/proxy/info/{ticker}"
+            headers = {"X-Token": DATA_PROXY_TOKEN}
             response = requests.get(url, headers=headers, timeout=10)
             response.raise_for_status()
             result = response.json()

@@ -418,3 +418,58 @@ def get_ai_summary(
 # See frontend/script.js.chat_backup.md for original chat implementation
 
 # REMOVED /chart endpoint - chart data should come from /data response instead
+
+
+# =============================================================================
+# YFINANCE PROXY ENDPOINT (for self-hosted setup)
+# Allows Render app to fetch data through this local server
+# =============================================================================
+
+from fastapi import Header
+
+PROXY_TOKEN = os.getenv("DATA_PROXY_TOKEN", "change-this-secret-token")
+
+
+@app.get("/proxy/data/{ticker}")
+def proxy_stock_data(
+    ticker: str,
+    interval: str = "1d",
+    period: str = "max",
+    x_token: str = Header(...)
+):
+    """
+    Proxy endpoint for yfinance data.
+    Used by Render app to fetch data through this local server.
+    Requires DATA_PROXY_TOKEN header for security.
+    """
+    # Verify token
+    if x_token != PROXY_TOKEN:
+        raise HTTPException(status_code=403, detail="Invalid proxy token")
+
+    try:
+        # Use the existing fetch_data function which uses yfinance
+        df = fetch_data(ticker, interval, period)
+
+        if df.empty:
+            return {"error": "No data found", "data": None}
+
+        # Convert DataFrame to dict for JSON serialization
+        return {
+            "error": None,
+            "data": df.reset_index().to_dict(orient="records")
+        }
+    except Exception as e:
+        return {"error": str(e), "data": None}
+
+
+@app.get("/proxy/info/{ticker}")
+def proxy_company_info(ticker: str, x_token: str = Header(...)):
+    """Proxy endpoint for company info."""
+    if x_token != PROXY_TOKEN:
+        raise HTTPException(status_code=403, detail="Invalid proxy token")
+
+    try:
+        name = get_company_name(ticker)
+        return {"ticker": ticker, "name": name, "error": None}
+    except Exception as e:
+        return {"ticker": ticker, "name": ticker, "error": str(e)}
