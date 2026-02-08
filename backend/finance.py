@@ -1,9 +1,15 @@
 import yfinance as yf
 import pandas as pd
 import numpy as np
+import os
+import requests
 
 # Set user agent to avoid being blocked by Yahoo Finance
 yf.utils.pandas_query_maximum = 2000
+
+# Get local server URL from environment (for self-hosted data fetching)
+LOCAL_DATA_URL = os.getenv("LOCAL_DATA_URL")
+DATA_SERVER_TOKEN = os.getenv("DATA_SERVER_TOKEN", "change-this-secret-token")
 
 
 def fetch_data(ticker: str, interval: str, period: str = "max") -> pd.DataFrame:
@@ -26,8 +32,12 @@ def fetch_data(ticker: str, interval: str, period: str = "max") -> pd.DataFrame:
     """
     print(f"Fetching data for {ticker} | Interval: {interval} | Period: {period}")
 
+    # Use local data server if configured (self-hosted mode)
+    if LOCAL_DATA_URL:
+        return _fetch_from_local_server(ticker, interval, period)
+
+    # Otherwise, try direct yfinance (will likely fail on Render)
     try:
-        # Use Ticker object with download method for better compatibility
         ticker_obj = yf.Ticker(ticker)
         df = ticker_obj.history(period=period, interval=interval)
 
@@ -39,6 +49,41 @@ def fetch_data(ticker: str, interval: str, period: str = "max") -> pd.DataFrame:
         return df
     except Exception as e:
         print(f"Error fetching data: {e}")
+        return pd.DataFrame()
+
+
+def _fetch_from_local_server(ticker: str, interval: str, period: str) -> pd.DataFrame:
+    """Fetch data from local self-hosted server."""
+    try:
+        url = f"{LOCAL_DATA_URL}/data/{ticker}"
+        headers = {"X-Token": DATA_SERVER_TOKEN}
+        params = {"interval": interval, "period": period}
+
+        print(f"Using local server: {LOCAL_DATA_URL}")
+        response = requests.get(url, headers=headers, params=params, timeout=30)
+        response.raise_for_status()
+        result = response.json()
+
+        if result.get("error"):
+            print(f"Local server error: {result['error']}")
+            return pd.DataFrame()
+
+        if not result.get("data"):
+            print("No data returned from local server")
+            return pd.DataFrame()
+
+        df = pd.DataFrame(result["data"])
+
+        # Parse the Date column if it exists
+        if "Date" in df.columns:
+            df["Date"] = pd.to_datetime(df["Date"])
+            df.set_index("Date", inplace=True)
+
+        print(f"Retrieved {len(df)} rows from local server")
+        return df
+
+    except Exception as e:
+        print(f"Error fetching from local server: {e}")
         return pd.DataFrame()
 
 
@@ -85,6 +130,19 @@ def get_company_name(ticker: str) -> str:
     str
         Company name or ticker if not found
     """
+    # Use local server if configured
+    if LOCAL_DATA_URL:
+        try:
+            url = f"{LOCAL_DATA_URL}/info/{ticker}"
+            headers = {"X-Token": DATA_SERVER_TOKEN}
+            response = requests.get(url, headers=headers, timeout=10)
+            response.raise_for_status()
+            result = response.json()
+            return result.get("name", ticker)
+        except:
+            pass
+
+    # Fallback to direct yfinance
     try:
         stock = yf.Ticker(ticker)
         info = stock.info
