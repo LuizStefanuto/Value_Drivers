@@ -7,7 +7,7 @@ import requests
 # Set user agent to avoid being blocked by Yahoo Finance
 yf.utils.pandas_query_maximum = 2000
 
-# Get local server URL from environment (for self-hosted data fetching)
+# Cloudflare tunnel URL (set on Render to proxy to local machine)
 LOCAL_DATA_URL = os.getenv("LOCAL_DATA_URL")
 DATA_PROXY_TOKEN = os.getenv("DATA_PROXY_TOKEN", "change-this-secret-token")
 
@@ -32,11 +32,11 @@ def fetch_data(ticker: str, interval: str, period: str = "max") -> pd.DataFrame:
     """
     print(f"Fetching data for {ticker} | Interval: {interval} | Period: {period}")
 
-    # Use local data server if configured (self-hosted mode)
+    # If LOCAL_DATA_URL is set, proxy to local machine via Cloudflare tunnel
     if LOCAL_DATA_URL:
         return _fetch_from_local_server(ticker, interval, period)
 
-    # Otherwise, try direct yfinance (will likely fail on Render)
+    # Otherwise, fetch directly from yfinance (local mode)
     try:
         ticker_obj = yf.Ticker(ticker)
         df = ticker_obj.history(period=period, interval=interval)
@@ -53,13 +53,13 @@ def fetch_data(ticker: str, interval: str, period: str = "max") -> pd.DataFrame:
 
 
 def _fetch_from_local_server(ticker: str, interval: str, period: str) -> pd.DataFrame:
-    """Fetch data from local self-hosted server via proxy endpoint."""
+    """Fetch data from local machine via Cloudflare tunnel."""
     try:
         url = f"{LOCAL_DATA_URL}/proxy/data/{ticker}"
         headers = {"X-Token": DATA_PROXY_TOKEN}
         params = {"interval": interval, "period": period}
 
-        print(f"Using local server: {LOCAL_DATA_URL}")
+        print(f"Proxying to local server: {LOCAL_DATA_URL}")
         response = requests.get(url, headers=headers, params=params, timeout=30)
         response.raise_for_status()
         result = response.json()
@@ -130,7 +130,7 @@ def get_company_name(ticker: str) -> str:
     str
         Company name or ticker if not found
     """
-    # Use local server if configured
+    # If LOCAL_DATA_URL is set, proxy to local machine
     if LOCAL_DATA_URL:
         try:
             url = f"{LOCAL_DATA_URL}/proxy/info/{ticker}"
@@ -140,9 +140,9 @@ def get_company_name(ticker: str) -> str:
             result = response.json()
             return result.get("name", ticker)
         except:
-            pass
+            pass  # Fall through to direct yfinance
 
-    # Fallback to direct yfinance
+    # Direct yfinance call (local mode or fallback)
     try:
         stock = yf.Ticker(ticker)
         info = stock.info

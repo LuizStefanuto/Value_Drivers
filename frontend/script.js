@@ -964,3 +964,23 @@ document.getElementById("optionsForm").addEventListener("submit", function(e){
     };
     fetchAndRender(params);
 });
+
+// About Modal
+const aboutModal = document.getElementById('aboutModal');
+const aboutBtn = document.getElementById('aboutBtn');
+const closeAboutBtn = document.getElementById('closeAboutBtn');
+
+aboutBtn.addEventListener('click', () => {
+    aboutModal.classList.add('active');
+});
+
+closeAboutBtn.addEventListener('click', () => {
+    aboutModal.classList.remove('active');
+});
+
+// Close modal when clicking outside
+aboutModal.addEventListener('click', (e) => {
+    if (e.target === aboutModal) {
+        aboutModal.classList.remove('active');
+    }
+});

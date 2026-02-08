@@ -16,6 +16,42 @@
             background-color: #1a1a1c;
             color: white;
         }
+
+        /* About Modal */
+        #aboutModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        #aboutModal.active {
+            display: flex;
+        }
+        #aboutModal .modal-content {
+            background: #111113;
+            border: 1px solid #333;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        #aboutModal .modal-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        #aboutModal .modal-content::-webkit-scrollbar-track {
+            background: #1a1a1c;
+        }
+        #aboutModal .modal-content::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 3px;
+        }
     </style>
 </head>
 <body class="bg-[#0a0a0b] text-gray-100 min-h-screen">
@@ -24,10 +60,13 @@
         <!-- Header Bar -->
         <div class="flex items-center gap-4 mb-6 border-b border-gray-800 pb-4">
             <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center font-bold text-lg">V</div>
-            <div>
+            <div class="flex items-center gap-3">
                 <h1 class="text-xl logo-text">Value Drivers</h1>
-                <p class="text-xs text-gray-500">Market Analysis Platform</p>
+                <button id="aboutBtn" class="px-3 py-1 text-xs font-semibold text-blue-400 bg-blue-400/10 hover:bg-blue-400/20 rounded border border-blue-400/30 hover:border-blue-400 transition-all duration-200">
+                    About
+                </button>
             </div>
+            <p class="text-xs text-gray-500">Market Analysis Platform</p>
         </div>
 
         <!-- Search Bar -->
@@ -234,6 +273,59 @@
             <span id="lastUpdate">Last updated: -</span>
         </div>
 
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal">
+        <div class="modal-content">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-semibold">Value Drivers</h2>
+                    <button id="closeAboutBtn" class="text-gray-500 hover:text-white text-2xl">&times;</button>
+                </div>
+
+                <div class="space-y-6 text-sm text-gray-300">
+                    <section>
+                        <h3 class="text-white font-medium mb-2">What is this?</h3>
+                        <p class="text-gray-300 leading-relaxed">Select any traded instrument and define a time period of interest. The application performs a statistical comparison between the selected period's returns and the instrument's entire historical dataset, identifying and ranking days with the most significant price movements in either direction. Click on any result to explore news coverage from that date, helping you understand the catalysts behind major price shifts.</p>
+                    </section>
+
+                    <section>
+                        <h3 class="text-white font-medium mb-2">How to use</h3>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><span class="text-blue-400 font-mono">SYM</span> - Enter any ticker <span class="text-gray-500">(ticker must match Yahoo Finance standard)</span></li>
+                            <li><span class="text-blue-400 font-mono">#</span> - Number of top/bottom results to show</li>
+                            <li><span class="text-blue-400 font-mono">FROM / TO</span> - Optional date range filter</li>
+                            <li>Click <span class="text-blue-400">Analyze</span> to load data</li>
+                            <li>Click any row to see news for that date</li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <h3 class="text-white font-medium mb-2">News Features</h3>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><span class="text-blue-400">Language</span> - en, pt, es, fr, de</li>
+                            <li><span class="text-blue-400">Country</span> - US, BR, GB, CA, AU</li>
+                            <li><span class="text-blue-400">Custom Term</span> - Override ticker for news search</li>
+                            <li><span class="text-blue-400">Export</span> - Download news as Markdown for AI analysis</li>
+                            <li><span class="text-blue-400">AI Summary</span> - One-click catalyst analysis</li>
+                        </ul>
+                    </section>
+
+                    <section>
+                        <h3 class="text-white font-medium mb-2">Tips</h3>
+                        <ul class="space-y-2 text-gray-400">
+                            <li>Brazilian stocks (.SA) auto-detect Portuguese/Brazil settings</li>
+                            <li>Negative values indicate price drops, positive for gains</li>
+                        </ul>
+                    </section>
+
+                    <section class="pt-4 border-t border-gray-800">
+                        <p class="text-xs text-gray-500">Built with FastAPI, yfinance, and Tailwind CSS</p>
+                    </section>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="/static/script.js"></script>

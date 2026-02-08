@@ -67,3 +67,72 @@ uvicorn app.api:app --reload
 - `backend/ai_summarizer.py` - Perplexity API integration
 - `app/api.py` - `/summarize` endpoint
 - `frontend/script.js` - `loadAISummary()`, `renderAISummary()` functions
+
+## Deployment Architecture (2026-02-08)
+
+### Hybrid Setup: Render + Local PC via Cloudflare Tunnel
+
+**Why this setup:** yfinance may have issues when called from Render's servers. The solution is to proxy yfinance calls through the user's local machine.
+
+**Data Flow:**
+```
+User → Render App → Cloudflare Tunnel → Local PC (localhost:8000) → yfinance
+```
+
+### How It Works
+
+**On Render (production):**
+- Environment variable `LOCAL_DATA_URL` is set to the Cloudflare tunnel URL
+- Environment variable `DATA_PROXY_TOKEN` is set for authentication
+- When `fetch_data()` or `get_company_name()` is called, they detect `LOCAL_DATA_URL` is set
+- They proxy the request to the local machine via HTTP with the token in headers
+
+**On Local PC (development):**
+- No `LOCAL_DATA_URL` set
+- Functions call yfinance directly
+- Also runs the proxy endpoints (`/proxy/data/{ticker}`, `/proxy/info/{ticker}`) that receive requests FROM Render
+
+### Key Code Logic (`backend/finance.py`)
+
+```python
+# At top of file
+LOCAL_DATA_URL = os.getenv("LOCAL_DATA_URL")  # Only set on Render
+DATA_PROXY_TOKEN = os.getenv("DATA_PROXY_TOKEN")
+
+def fetch_data(ticker, interval, period):
+    # If LOCAL_DATA_URL is set, proxy to local machine
+    if LOCAL_DATA_URL:
+        return _fetch_from_local_server(ticker, interval, period)
+
+    # Otherwise, call yfinance directly (local dev mode)
+    return yf.Ticker(ticker).history(...)
+```
+
+### Starting the Setup
+
+**Local Server (port 8000):**
+```powershell
+cd C:\Users\luizs\Trading\Value_Drivers
+.venv\Scripts\Activate.ps1
+$env:PYTHONPATH="$PWD"
+uvicorn app.api:app --reload --port 8000
+```
+
+**Cloudflare Tunnel:**
+```powershell
+.\cloudflared.exe tunnel --url http://localhost:8000
+```
+→ Outputs a URL like `https://something.trycloudflare.com`
+
+**Update Render:**
+- Go to Render dashboard → value-drivers service → Environment
+- Update `LOCAL_DATA_URL` to the new tunnel URL
+- Render auto-deploys with new env var
+
+### Important Notes
+
+- **trycloudflare.com URLs are temporary** - they change each time you restart the tunnel
+- For a permanent setup, create a named tunnel on Cloudflare Zero Trust dashboard
+- The proxy endpoints in `app/api.py` (`/proxy/data/{ticker}`, `/proxy/info/{ticker}`) run on the LOCAL machine, NOT Render
+- Render acts as the frontend/proxy client, local machine is the data server
+- Both must share the same `DATA_PROXY_TOKEN` for security

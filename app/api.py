@@ -442,7 +442,7 @@ def proxy_stock_data(
 ):
     """
     Proxy endpoint for yfinance data.
-    Used by Render app to fetch data through this local server.
+    This runs on LOCAL machine and receives requests FROM Render via Cloudflare tunnel.
     Requires DATA_PROXY_TOKEN header for security.
     """
     # Verify token
