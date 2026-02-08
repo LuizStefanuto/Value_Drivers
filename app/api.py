@@ -401,7 +401,8 @@ def get_ai_summary(
         ticker=ticker,
         articles=articles,
         price_change=price_change,
-        company_name=company_name
+        company_name=company_name,
+        lang=lang
     )
 
     return {

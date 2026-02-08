@@ -29,7 +29,8 @@ def summarize_news(
     ticker: str,
     articles: List[Dict],
     price_change: float,
-    company_name: str = ""
+    company_name: str = "",
+    lang: str = "en"
 ) -> Dict:
     """
     Summarize news articles and identify catalyst/sentiment.
@@ -39,6 +40,7 @@ def summarize_news(
         articles: List of article dicts with 'title', 'summary', 'source', 'published'
         price_change: Price movement percentage (positive or negative)
         company_name: Company name for context
+        lang: Language code for response (en, pt, es, etc.)
 
     Returns:
         Dict with catalyst, sentiment, themes, summary
@@ -67,8 +69,21 @@ def summarize_news(
     direction = "increased" if price_change >= 0 else "decreased"
     price_abs = abs(price_change)
 
+    # Language instructions
+    lang_instructions = {
+        "pt": "Responda em PORTUGUÊS. Todos os campos JSON devem estar em português.",
+        "es": "Responde en ESPAÑOL. Todos los campos JSON deben estar en español.",
+        "fr": "Répondez en FRANÇAIS. Tous les champs JSON doivent être en français.",
+        "de": "Antworten Sie auf DEUTSCH. Alle JSON-Felder müssen auf Deutsch sein.",
+        "zh": "用中文回答。所有 JSON 字段必须是中文。",
+        "ja": "日本語で回答してください。すべての JSON フィールドは日本語である必要があります。",
+    }
+    lang_instruction = lang_instructions.get(lang, "Respond in ENGLISH. All JSON fields must be in English.")
+
     # Build the prompt
     prompt = f"""You're a trading analyst reviewing news about {ticker}. Analyze these articles and explain what's happening in plain, natural language - like you're explaining to a fellow trader.
+
+{lang_instruction}
 
 Stock: {ticker} ({company_name})
 Price movement: {direction} by {price_abs:.2f}%
@@ -103,6 +118,16 @@ Return ONLY the JSON."""
             model = "sonar"
             provider_name = "PERPLEXITY"
 
+        # System message in the appropriate language
+        system_messages = {
+            "pt": "Você é um analista de negócios que explica as coisas em uma linguagem simples e conversacional. Analise apenas os artigos fornecidos - nenhuma informação externa ou pesquisas na web. NUNCA inclua citações, referências ou notas de rodapé como [1], [2], etc. Apenas texto de análise limpo.",
+            "es": "Eres un analista de negocios que explica las cosas en un lenguaje sencillo y conversacional. Analiza solo los artículos proporcionados - sin información externa ni búsquedas web. NUNCA incluyas citas, referencias o notas al pie como [1], [2], etc. Solo texto de análisis limpio.",
+        }
+        system_msg = system_messages.get(
+            lang,
+            "You're a trading analyst who explains things in plain, conversational language. Analyze only the articles provided - no outside info or web searches. NEVER include citations, references, or footnotes like [1], [2], etc. Just clean analysis text."
+        )
+
         response = requests.post(
             url,
             headers={
@@ -114,7 +139,7 @@ Return ONLY the JSON."""
                 "messages": [
                     {
                         "role": "system",
-                        "content": "You're a trading analyst who explains things in plain, conversational language. Analyze only the articles provided - no outside info or web searches. NEVER include citations, references, or footnotes like [1], [2], etc. Just clean analysis text."
+                        "content": system_msg
                     },
                     {
                         "role": "user",
